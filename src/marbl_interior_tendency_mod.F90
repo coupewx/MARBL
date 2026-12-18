@@ -208,6 +208,8 @@ contains
     real (r8) :: Lig_deg(domain%km)          ! loss of Fe-binding Ligand from bacterial degradation
     real (r8) :: Lig_loss(domain%km)         ! loss of Fe-binding Ligand
     real (r8) :: denitrif_C_N(domain%km)     ! local value of denitrif c/n
+    !real (r8) :: totalChl_local(domain%km)   ! local value of totalChl
+    !totalChl_local(:) = sum(autotroph_local%Chl(:,1:column_kmt), dim=1)
 
     ! NOTE(bja, 2015-07) vectorization: arrays that are (n, k, c, i)
     ! probably can not be vectorized reasonably over c without memory
@@ -399,7 +401,8 @@ contains
     call compute_autotroph_uptake(km, marbl_tracer_indices, tracer_local(:, :), carbonate, autotroph_derived_terms)
 
     call compute_autotroph_photosynthesis(km, num_PAR_subcols, autotroph_local, temperature(:), &
-         Tfunc_auto(:,:), PAR%col_frac(:), PAR%avg(:,:), autotroph_derived_terms)
+         Tfunc_auto(:,:), PAR%col_frac(:), PAR%avg(:,:), interior_tendency_forcings,interior_tendency_forcing_indices,&    
+          autotroph_derived_terms,domain)
 
     call compute_autotroph_nutrient_uptake(marbl_tracer_indices, autotroph_derived_terms)
 
@@ -1469,7 +1472,7 @@ contains
 
   subroutine compute_autotroph_photosynthesis(km, PAR_nsubcols, &
        autotroph_local, temperature, Tfunc_auto, PAR_col_frac, PAR_avg, &
-       autotroph_derived_terms)
+       interior_tendency_forcings, interior_tendency_forcing_indices,autotroph_derived_terms,domain)
 
     !-----------------------------------------------------------------------
     !     get photosynth. rate, phyto C biomass change, photoadapt
@@ -1484,7 +1487,10 @@ contains
     real(r8),                           intent(in)    :: Tfunc_auto(autotroph_cnt,km)
     real(r8),                           intent(in)    :: PAR_col_frac(PAR_nsubcols)
     real(r8),                           intent(in)    :: PAR_avg(km,PAR_nsubcols)
+    type(marbl_forcing_fields_type),    intent(in)    :: interior_tendency_forcings(:)
+    type(marbl_interior_tendency_forcing_indexing_type), intent(in) :: interior_tendency_forcing_indices
     type(autotroph_derived_terms_type), intent(inout) :: autotroph_derived_terms
+    type(marbl_domain_type),            intent(in)    :: domain
 
     !-----------------------------------------------------------------------
     !  local variables
@@ -1495,21 +1501,73 @@ contains
     real(r8) :: PCphoto_subcol   ! PCphoto for a sub-column
     real(r8) :: pChl_subcol      ! Chl synth. regulation term (mg Chl/mmol N)
     real(r8) :: photoacc_subcol  ! photoacc for a sub-column
-    real(r8) :: work             ! intermediate term common to multiple expressions
+    real(r8) :: work             ! intermediate term common to multiple expressionsi
+    real(r8) :: uv_limitation    ! uv limitation term
+    real(r8) :: E_inhUVA
+    real(r8) :: E_inhUVB
+    real(r8) :: E_inhUVC
+    real(r8) :: E_inh
+    LOGICAL :: T_model, E_model, Emax_model
+    real(r8) :: Emax_value
+    real(r8) :: CVALUE
+    real(r8) :: gamma_scale ! factor to scale E*inh by depending on PICPOC
+    real(r8),parameter :: PAR_threshold=1.0e-19_r8  ! below this threshold small enough to have no effect
+    real(r8) :: WORK1(domain%kmt)
+    real(r8) :: KPARdz    !K * dz - an attenutation coefficient integrated with respect to dz
+    real(r8) :: totalChl_local(domain%kmt)
+
     !-----------------------------------------------------------------------
 
     associate(                                                &
-         ! current Chl/C ratio (mg Chl / mmol C)
          thetaC    => autotroph_derived_terms%thetaC(:,:),    &
          f_nut     => autotroph_derived_terms%f_nut(:,:),     &
          light_lim => autotroph_derived_terms%light_lim(:,:), &
          PCPhoto   => autotroph_derived_terms%PCPhoto(:,:),   &
          photoC    => autotroph_derived_terms%photoC(:,:),    &
          photoacc  => autotroph_derived_terms%photoacc(:,:),  &
-         gQn       => autotroph_derived_terms%gQn(:, :)       &
-         )
-
+         gQn       => autotroph_derived_terms%gQn(:, :),       &
+         PICPOC    => autotroph_derived_terms%QCaCO3(:,:),     & ! current CaCO3/C ratio (mmol CaCO3/mmol C)
+         delta_z   => domain%delta_z,                          &
+         column_kmt=>domain%kmt,                        &
+        ATM_EPHYTO1UVA => interior_tendency_forcings(interior_tendency_forcing_indices%Sa_ephyto1UVA)%field_0d(1), &
+    	ATM_EPHYTO1UVB => interior_tendency_forcings(interior_tendency_forcing_indices%Sa_ephyto1UVB)%field_0d(1), &
+    	ATM_EPHYTO1UVC => interior_tendency_forcings(interior_tendency_forcing_indices%Sa_ephyto1UVC)%field_0d(1), &
+    	ATM_EPHYTO5UVA => interior_tendency_forcings(interior_tendency_forcing_indices%Sa_ephyto5UVA)%field_0d(1), &
+    	ATM_EPHYTO5UVB => interior_tendency_forcings(interior_tendency_forcing_indices%Sa_ephyto5UVB)%field_0d(1), &
+    	ATM_EPHYTO5UVC => interior_tendency_forcings(interior_tendency_forcing_indices%Sa_ephyto5UVC)%field_0d(1), &
+    	ATM_EPHYTO7UVA => interior_tendency_forcings(interior_tendency_forcing_indices%Sa_ephyto7UVA)%field_0d(1), &
+    	ATM_EPHYTO7UVB => interior_tendency_forcings(interior_tendency_forcing_indices%Sa_ephyto7UVB)%field_0d(1), &
+    	ATM_EPHYTO7UVC => interior_tendency_forcings(interior_tendency_forcing_indices%Sa_ephyto7UVC)%field_0d(1) &
+        )
+        
+      gamma_scale=(1.0_r8/1.75_r8) ! based on shelled coccos having 3.5x growth rate as naked coccolithophores
+      !WORK1(:) = max(totalChllocal(1:column_kmt),0.02_r8) !use total chlorophyll in attenuation of uv
+      totalChl_local(:) = sum(autotroph_local%Chl(:,1:column_kmt), dim=1)
+      WORK1(:) = max(totalChl_local(:), 0.02_r8)
       do auto_ind = 1, autotroph_cnt
+        T_model=.FALSE.
+        E_model=.FALSE.
+        Emax_model=.FALSE.
+        if (auto_ind==1 .or. auto_ind==3) then ! Small Phytoplankton or diazotrophs
+         !Synechococcus Neale and Thomas (2014) - also for small phytoplankton
+         E_inhUVA=ATM_EPHYTO7UVA
+         E_inhUVB=ATM_EPHYTO7UVB
+         E_inhUVC=ATM_EPHYTO7UVC
+         Emax_model=.TRUE.
+         Emax_value = 0.54 !ML20C for WH7803 is 0.54
+         CVALUE = (1+Emax_value) / (Emax_value)
+       else if (auto_ind==2) then ! Diatoms
+         E_inhUVA=ATM_EPHYTO1UVA ! Cullen et al. (1992) - Diatoms
+         E_inhUVB=ATM_EPHYTO1UVB
+         E_inhUVC=ATM_EPHYTO1UVC
+         E_model=.TRUE.
+       else if (auto_ind==4) then ! coccolithophores
+         E_inhUVC=ATM_EPHYTO5UVC ! use Lorenzo et al. (2019) - emiliana huxleyi
+         E_inhUVA=ATM_EPHYTO5UVA
+         E_inhUVB=ATM_EPHYTO5UVB
+         T_model = .TRUE.
+        end if
+
         do k=1,km
 
           if (temperature(k) < autotroph_settings(auto_ind)%temp_thres) then
@@ -1522,6 +1580,61 @@ contains
             light_lim(auto_ind,k) = c0
             PCphoto(auto_ind,k)   = c0
             photoacc(auto_ind,k)  = c0
+
+
+            uv_limitation=c1 ! by default uv limitation is set to 1 - no limitation
+            if (k<20) then ! hard-code in that it is only the top 20 layers (~200 m) that are affected by E*inh
+                 
+                 ! UV-A RADIATION APPROXIMATE ATTENUATION WITH DEPTH
+                 !KPARdz = 0.07*WORK1(k) + 0.15 ! Kd(340 nm) = 0.07*CHL + 0.15
+                 KPARdz = 0.243728*WORK1(k) + 0.041839 ! Kd(340 nm) = 0.243728*CHL + 0.041839 ! new based on Tedetti et al. (2007) 
+                 KPARdz = KPARdz*delta_z(k)*0.01
+                 E_inhUVA = E_inhUVA*exp(-KPARdz)
+
+                 !KPARdz = 0.14*WORK1(k) + 0.29  ! linear reg of CHL onto UV penetration from Overmans and Agusti (2020) for Red Sea
+                 KPARdz = 0.437891*WORK1(k) + 0.129573 ! Kd(305nm) = 0.437891*CHL + 0.129573 ! new based on Tedetti et al. (2007)
+                 KPARdz = KPARdz * delta_z(k)*0.01 ! note MARBL units for delta_z are CENTIMETERS and lin reg is for METERS (annoying)
+                 E_inhUVB = E_inhUVB * exp(-KPARdz) ! propagation of E*inh thru column
+
+                 !KPARdz = 0.4*WORK1(k) + 0.8 ! UV-C RADIATION
+                 KPARdz = 0.6*WORK1(k) + 0.4 !UV-C RADIATION, PARTIALLY BASED ON SMITH AND BAKER (1980) AND TEDETTI (2007) RELATIONSHIPS
+                 KPARdz = kPARdz*delta_z(k)*0.01
+                 E_inhUVC = E_inhUVC*exp(-KPARdz)
+                
+                 E_inh = E_inhUVA + E_inhUVB + E_inhUVC
+
+                 if (E_inh < PAR_threshold) then ! to save ourselves computing resources abort if E_inh is extremely small 
+                   E_inh =c0
+                 end if
+   
+                 !uv_limitation = 1 / (1+E_inh) ! for all PFTs, calculate gamma = 1 / (1+E*inh)
+                 if (E_model) then
+                   uv_limitation = 1.0_r8/(1.0_r8+E_inh) ! this is the basic default, what we have been doing
+                 else if (T_model) then
+                   uv_limitation = 1.0_r8 ! default no inhibition unless E*inh is less than or equal to 1
+                   if (E_inh>1.0_r8) then
+                      uv_limitation = 1.0_r8/(E_inh)
+                   end if
+                 else if (Emax_model) then
+                   if (E_inh .lt. Emax_value) then
+                     uv_limitation = 1.0_r8 / (1+E_inh)
+                    else  ! if E_inh is greater than a value, more harsh inhibition
+                     uv_limitation = 1.0_r8 / (CVALUE*E_inh) 
+                   end if
+                 end if
+                    
+                 if (auto_ind==4 .AND. E_inh>0.05) then  ! if coccolithophores, add enhancement if PICPOC is low and E*inh is above threshold - level specific !
+                   !uv_limitation = 1 / (1+E_inh)
+                   if (PICPOC(auto_ind,k)<0.05) then ! if PICPOC<0.1, defining it as 'naked' and scaling gamma by (1.0/3.5).
+                     uv_limitation = uv_limitation * gamma_scale ! based on 3.5x growth rate diff between naked vs shelled cocco in Xu et al. (2016)
+                   else if (PICPOC(auto_ind,k)<1) then !x^(1/6) slope from 1.0/3.5 to 1.0 between PICPOC=0.1 and PICPOC=1.0
+                     uv_limitation = uv_limitation*abs(PICPOC(auto_ind,k))**(1.0/6.0)
+                   !else ! when PICPOC=>1, do not scale uv_limitation !
+                   !  uv_limitation= 1 / (1+E_inh)                 
+                   end if
+                 end if
+            end if
+
 
             do subcol_ind = 1, PAR_nsubcols
               work = autotroph_settings(auto_ind)%alphaPI * thetaC(auto_ind,k) * PAR_avg(k,subcol_ind)

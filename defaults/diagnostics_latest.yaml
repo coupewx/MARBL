@@ -562,6 +562,89 @@ CISO_R14C_atm :
 # Base module #
 ###############
 
+Sa_ephyto1UVA :
+   dependencies :
+      base_bio_on : .true.
+   longname : Sa_ephyto1UVA prescribed UV field
+   units : '1'
+   vertical_grid : none
+   frequency : high, medium
+   operator : average
+   diag_mode : full
+Sa_ephyto1UVB :
+   dependencies :
+      base_bio_on : .true.
+   longname : Sa_ephyto1UVB prescribed UV field
+   units : '1'
+   vertical_grid : none
+   frequency : high, medium
+   operator : average
+   diag_mode : full
+Sa_ephyto1UVC :
+   dependencies :
+      base_bio_on : .true.
+   longname : Sa_ephyto1UVC prescribed UV field
+   units : '1'
+   vertical_grid : none
+   frequency : high, medium
+   operator : average
+   diag_mode : full
+Sa_ephyto5UVA :
+   dependencies :
+      base_bio_on : .true.
+   longname : Sa_ephyto5UVA prescribed UV field
+   units : '1'
+   vertical_grid : none
+   frequency : high, medium
+   operator : average
+   diag_mode : full
+Sa_ephyto5UVB :
+   dependencies :
+      base_bio_on : .true.
+   longname : Sa_ephyto5UVB prescribed UV field
+   units : '1'
+   vertical_grid : none
+   frequency : high, medium
+   operator : average
+   diag_mode : full
+Sa_ephyto5UVC :
+   dependencies :
+      base_bio_on : .true.
+   longname : Sa_ephyto5UVC prescribed UV field
+   units : '1'
+   vertical_grid : none
+   frequency : high, medium
+   operator : average
+   diag_mode : full
+Sa_ephyto7UVA :
+   dependencies :
+      base_bio_on : .true.
+   longname : Sa_ephyto7UVA prescribed UV field
+   units : '1'
+   vertical_grid : none
+   frequency : high, medium
+   operator : average
+   diag_mode : full
+Sa_ephyto7UVB :
+   dependencies :
+      base_bio_on : .true.
+   longname : Sa_ephyto7UVB prescribed UV field
+   units : '1'
+   vertical_grid : none
+   frequency : high, medium
+   operator : average
+   diag_mode : full
+Sa_ephyto7UVC :
+   dependencies :
+      base_bio_on : .true.
+   longname : Sa_ephyto7UVC prescribed UV field
+   units : '1'
+   vertical_grid : none
+   frequency : high, medium
+   operator : average
+   diag_mode : full
+
+
 zsatcalc :
    dependencies :
       base_bio_on : .true.

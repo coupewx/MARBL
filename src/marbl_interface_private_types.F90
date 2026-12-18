@@ -423,6 +423,15 @@ module marbl_interface_private_types
      integer(int_kind) :: dustflux_id        = 0
      integer(int_kind) :: PAR_col_frac_id    = 0
      integer(int_kind) :: surf_shortwave_id  = 0
+     integer(int_kind) :: Sa_ephyto1UVA       = 0
+     integer(int_kind) :: Sa_ephyto1UVB       = 0
+     integer(int_kind) :: Sa_ephyto1UVC       = 0
+     integer(int_kind) :: Sa_ephyto5UVA       = 0
+     integer(int_kind) :: Sa_ephyto5UVB       = 0
+     integer(int_kind) :: Sa_ephyto5UVC       = 0
+     integer(int_kind) :: Sa_ephyto7UVA       = 0
+     integer(int_kind) :: Sa_ephyto7UVB       = 0
+     integer(int_kind) :: Sa_ephyto7UVC       = 0
 
      ! Column fields
      integer(int_kind) :: potemp_id      = 0
@@ -543,6 +552,17 @@ module marbl_interface_private_types
     integer(int_kind) :: DOC_remin_zint_100m
     integer(int_kind) :: DOCr_remin_zint
     integer(int_kind) :: DOCr_remin_zint_100m
+
+    ! Prescribed UV forcing diagnostics
+    integer(int_kind) :: Sa_ephyto1UVA
+    integer(int_kind) :: Sa_ephyto1UVB
+    integer(int_kind) :: Sa_ephyto1UVC
+    integer(int_kind) :: Sa_ephyto5UVA
+    integer(int_kind) :: Sa_ephyto5UVB
+    integer(int_kind) :: Sa_ephyto5UVC
+    integer(int_kind) :: Sa_ephyto7UVA
+    integer(int_kind) :: Sa_ephyto7UVB
+    integer(int_kind) :: Sa_ephyto7UVC
     integer(int_kind) :: Jint_Ctot
     integer(int_kind) :: Jint_Ntot
     integer(int_kind) :: Jint_Ptot
@@ -1884,6 +1904,26 @@ contains
         ! PAR column shortwave
         forcing_cnt = forcing_cnt + 1
         this%surf_shortwave_id = forcing_cnt
+
+        ! Prescribed ultraviolet photoinhibition fields
+        forcing_cnt = forcing_cnt + 1
+        this%Sa_ephyto1UVA = forcing_cnt
+        forcing_cnt = forcing_cnt + 1
+        this%Sa_ephyto1UVB = forcing_cnt
+        forcing_cnt = forcing_cnt + 1
+        this%Sa_ephyto1UVC = forcing_cnt
+        forcing_cnt = forcing_cnt + 1
+        this%Sa_ephyto5UVA = forcing_cnt
+        forcing_cnt = forcing_cnt + 1
+        this%Sa_ephyto5UVB = forcing_cnt
+        forcing_cnt = forcing_cnt + 1
+        this%Sa_ephyto5UVC = forcing_cnt
+        forcing_cnt = forcing_cnt + 1
+        this%Sa_ephyto7UVA = forcing_cnt
+        forcing_cnt = forcing_cnt + 1
+        this%Sa_ephyto7UVB = forcing_cnt
+        forcing_cnt = forcing_cnt + 1
+        this%Sa_ephyto7UVC = forcing_cnt
 
         ! Potential Temperature
         forcing_cnt = forcing_cnt + 1

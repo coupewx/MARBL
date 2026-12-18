@@ -655,6 +655,62 @@ contains
           call interior_tendency_forcings(id)%set_rank(num_elements, 1, marbl_status_log, dim1 = num_PAR_subcols)
         end if
 
+        ! Prescribed ultraviolet photoinhibition fields
+        if (id .eq. ind%Sa_ephyto1UVA) then
+          found = .true.
+          interior_tendency_forcings(id)%metadata%varname = 'Sa_ephyto1UVA'
+          interior_tendency_forcings(id)%metadata%field_units = '1'
+          call interior_tendency_forcings(id)%set_rank(num_elements, 0, marbl_status_log)
+        end if
+        if (id .eq. ind%Sa_ephyto1UVB) then
+          found = .true.
+          interior_tendency_forcings(id)%metadata%varname = 'Sa_ephyto1UVB'
+          interior_tendency_forcings(id)%metadata%field_units = '1'
+          call interior_tendency_forcings(id)%set_rank(num_elements, 0, marbl_status_log)
+        end if
+        if (id .eq. ind%Sa_ephyto1UVC) then
+          found = .true.
+          interior_tendency_forcings(id)%metadata%varname = 'Sa_ephyto1UVC'
+          interior_tendency_forcings(id)%metadata%field_units = '1'
+          call interior_tendency_forcings(id)%set_rank(num_elements, 0, marbl_status_log)
+        end if
+        if (id .eq. ind%Sa_ephyto5UVA) then
+          found = .true.
+          interior_tendency_forcings(id)%metadata%varname = 'Sa_ephyto5UVA'
+          interior_tendency_forcings(id)%metadata%field_units = '1'
+          call interior_tendency_forcings(id)%set_rank(num_elements, 0, marbl_status_log)
+        end if
+        if (id .eq. ind%Sa_ephyto5UVB) then
+          found = .true.
+          interior_tendency_forcings(id)%metadata%varname = 'Sa_ephyto5UVB'
+          interior_tendency_forcings(id)%metadata%field_units = '1'
+          call interior_tendency_forcings(id)%set_rank(num_elements, 0, marbl_status_log)
+        end if
+        if (id .eq. ind%Sa_ephyto5UVC) then
+          found = .true.
+          interior_tendency_forcings(id)%metadata%varname = 'Sa_ephyto5UVC'
+          interior_tendency_forcings(id)%metadata%field_units = '1'
+          call interior_tendency_forcings(id)%set_rank(num_elements, 0, marbl_status_log)
+        end if
+        if (id .eq. ind%Sa_ephyto7UVA) then
+          found = .true.
+          interior_tendency_forcings(id)%metadata%varname = 'Sa_ephyto7UVA'
+          interior_tendency_forcings(id)%metadata%field_units = '1'
+          call interior_tendency_forcings(id)%set_rank(num_elements, 0, marbl_status_log)
+        end if
+        if (id .eq. ind%Sa_ephyto7UVB) then
+          found = .true.
+          interior_tendency_forcings(id)%metadata%varname = 'Sa_ephyto7UVB'
+          interior_tendency_forcings(id)%metadata%field_units = '1'
+          call interior_tendency_forcings(id)%set_rank(num_elements, 0, marbl_status_log)
+        end if
+        if (id .eq. ind%Sa_ephyto7UVC) then
+          found = .true.
+          interior_tendency_forcings(id)%metadata%varname = 'Sa_ephyto7UVC'
+          interior_tendency_forcings(id)%metadata%field_units = '1'
+          call interior_tendency_forcings(id)%set_rank(num_elements, 0, marbl_status_log)
+        end if
+
 
         ! Temperature
         if (id .eq. ind%potemp_id) then

@@ -1599,6 +1599,106 @@ contains
           return
         end if
 
+        lname = 'Sa_ephyto1UVA prescribed UV field'
+        sname = 'Sa_ephyto1UVA'
+        units = '1'
+        vgrid = 'none'
+        truncate = .false.
+        call diags%add_diagnostic(lname, sname, units, vgrid, truncate, ind%Sa_ephyto1UVA, marbl_status_log)
+        if (marbl_status_log%labort_marbl) then
+          call marbl_logging_add_diagnostics_error(marbl_status_log, sname, subname)
+          return
+        end if
+
+        lname = 'Sa_ephyto1UVB prescribed UV field'
+        sname = 'Sa_ephyto1UVB'
+        units = '1'
+        vgrid = 'none'
+        truncate = .false.
+        call diags%add_diagnostic(lname, sname, units, vgrid, truncate, ind%Sa_ephyto1UVB, marbl_status_log)
+        if (marbl_status_log%labort_marbl) then
+          call marbl_logging_add_diagnostics_error(marbl_status_log, sname, subname)
+          return
+        end if
+
+        lname = 'Sa_ephyto1UVC prescribed UV field'
+        sname = 'Sa_ephyto1UVC'
+        units = '1'
+        vgrid = 'none'
+        truncate = .false.
+        call diags%add_diagnostic(lname, sname, units, vgrid, truncate, ind%Sa_ephyto1UVC, marbl_status_log)
+        if (marbl_status_log%labort_marbl) then
+          call marbl_logging_add_diagnostics_error(marbl_status_log, sname, subname)
+          return
+        end if
+
+        lname = 'Sa_ephyto5UVA prescribed UV field'
+        sname = 'Sa_ephyto5UVA'
+        units = '1'
+        vgrid = 'none'
+        truncate = .false.
+        call diags%add_diagnostic(lname, sname, units, vgrid, truncate, ind%Sa_ephyto5UVA, marbl_status_log)
+        if (marbl_status_log%labort_marbl) then
+          call marbl_logging_add_diagnostics_error(marbl_status_log, sname, subname)
+          return
+        end if
+
+        lname = 'Sa_ephyto5UVB prescribed UV field'
+        sname = 'Sa_ephyto5UVB'
+        units = '1'
+        vgrid = 'none'
+        truncate = .false.
+        call diags%add_diagnostic(lname, sname, units, vgrid, truncate, ind%Sa_ephyto5UVB, marbl_status_log)
+        if (marbl_status_log%labort_marbl) then
+          call marbl_logging_add_diagnostics_error(marbl_status_log, sname, subname)
+          return
+        end if
+
+        lname = 'Sa_ephyto5UVC prescribed UV field'
+        sname = 'Sa_ephyto5UVC'
+        units = '1'
+        vgrid = 'none'
+        truncate = .false.
+        call diags%add_diagnostic(lname, sname, units, vgrid, truncate, ind%Sa_ephyto5UVC, marbl_status_log)
+        if (marbl_status_log%labort_marbl) then
+          call marbl_logging_add_diagnostics_error(marbl_status_log, sname, subname)
+          return
+        end if
+
+        lname = 'Sa_ephyto7UVA prescribed UV field'
+        sname = 'Sa_ephyto7UVA'
+        units = '1'
+        vgrid = 'none'
+        truncate = .false.
+        call diags%add_diagnostic(lname, sname, units, vgrid, truncate, ind%Sa_ephyto7UVA, marbl_status_log)
+        if (marbl_status_log%labort_marbl) then
+          call marbl_logging_add_diagnostics_error(marbl_status_log, sname, subname)
+          return
+        end if
+
+        lname = 'Sa_ephyto7UVB prescribed UV field'
+        sname = 'Sa_ephyto7UVB'
+        units = '1'
+        vgrid = 'none'
+        truncate = .false.
+        call diags%add_diagnostic(lname, sname, units, vgrid, truncate, ind%Sa_ephyto7UVB, marbl_status_log)
+        if (marbl_status_log%labort_marbl) then
+          call marbl_logging_add_diagnostics_error(marbl_status_log, sname, subname)
+          return
+        end if
+
+        lname = 'Sa_ephyto7UVC prescribed UV field'
+        sname = 'Sa_ephyto7UVC'
+        units = '1'
+        vgrid = 'none'
+        truncate = .false.
+        call diags%add_diagnostic(lname, sname, units, vgrid, truncate, ind%Sa_ephyto7UVC, marbl_status_log)
+        if (marbl_status_log%labort_marbl) then
+          call marbl_logging_add_diagnostics_error(marbl_status_log, sname, subname)
+          return
+        end if
+
+
         lname = 'Carbonate Ion Concentration'
         sname = 'CO3'
         units = unit_system%conc_units
@@ -3268,6 +3368,24 @@ contains
          ind   => marbl_interior_tendency_diag_ind &
          )
     diags(ind%insitu_temp)%field_3d(1:kmt, 1) = temperature(1:kmt)
+    diags(ind%Sa_ephyto1UVA)%field_2d(1) = &
+         interior_tendency_forcings(interior_tendency_forcing_ind%Sa_ephyto1UVA)%field_0d(1)
+    diags(ind%Sa_ephyto1UVB)%field_2d(1) = &
+         interior_tendency_forcings(interior_tendency_forcing_ind%Sa_ephyto1UVB)%field_0d(1)
+    diags(ind%Sa_ephyto1UVC)%field_2d(1) = &
+         interior_tendency_forcings(interior_tendency_forcing_ind%Sa_ephyto1UVC)%field_0d(1)
+    diags(ind%Sa_ephyto5UVA)%field_2d(1) = &
+         interior_tendency_forcings(interior_tendency_forcing_ind%Sa_ephyto5UVA)%field_0d(1)
+    diags(ind%Sa_ephyto5UVB)%field_2d(1) = &
+         interior_tendency_forcings(interior_tendency_forcing_ind%Sa_ephyto5UVB)%field_0d(1)
+    diags(ind%Sa_ephyto5UVC)%field_2d(1) = &
+         interior_tendency_forcings(interior_tendency_forcing_ind%Sa_ephyto5UVC)%field_0d(1)
+    diags(ind%Sa_ephyto7UVA)%field_2d(1) = &
+         interior_tendency_forcings(interior_tendency_forcing_ind%Sa_ephyto7UVA)%field_0d(1)
+    diags(ind%Sa_ephyto7UVB)%field_2d(1) = &
+         interior_tendency_forcings(interior_tendency_forcing_ind%Sa_ephyto7UVB)%field_0d(1)
+    diags(ind%Sa_ephyto7UVC)%field_2d(1) = &
+         interior_tendency_forcings(interior_tendency_forcing_ind%Sa_ephyto7UVC)%field_0d(1)
     end associate
 
     call store_diagnostics_carbonate(domain, carbonate,                       &
